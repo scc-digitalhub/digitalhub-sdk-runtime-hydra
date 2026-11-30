@@ -61,7 +61,7 @@ class RuntimeHydraJob(RuntimePythonJob):
         logger.info("Task completed, returning run status.")
         return status
 
-    def _configure_execution(self, spec: dict, run: dict) -> tuple[Callable, bool]:
+    def _configure_execution(self, spec: dict, run: dict) -> tuple[Callable, dict]:
         args = ["main", "-m"]
 
         # prepare source code
