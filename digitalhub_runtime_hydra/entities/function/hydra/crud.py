@@ -63,7 +63,7 @@ def new_function_hydra(
     )
     ```
     """
-    return new_function(
+    function = new_function(
         project=project,
         name=name,
         kind=EntityKinds.FUNCTION_HYDRA.value,
@@ -90,3 +90,4 @@ def new_function_hydra(
         python_version=python_version,
         requirements=requirements,
     )
+    return typing.cast("FunctionPython", function)
