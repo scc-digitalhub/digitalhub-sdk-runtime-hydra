@@ -11,36 +11,6 @@
     ],
     "digitalhub_runtime_hydra/runtimes/hydra_runtime.py": [
       {
-        "rule": "invalid-argument-type",
-        "startColumn": 50,
-        "endColumn": 54,
-        "lineCount": 1
-      },
-      {
-        "rule": "invalid-argument-type",
-        "startColumn": 62,
-        "endColumn": 69,
-        "lineCount": 1
-      },
-      {
-        "rule": "invalid-argument-type",
-        "startColumn": 71,
-        "endColumn": 78,
-        "lineCount": 1
-      },
-      {
-        "rule": "invalid-argument-type",
-        "startColumn": 34,
-        "endColumn": 41,
-        "lineCount": 1
-      },
-      {
-        "rule": "incompatible-method-override",
-        "startColumn": 8,
-        "endColumn": 82,
-        "lineCount": 1
-      },
-      {
         "rule": "import-not-found",
         "startColumn": 13,
         "endColumn": 29,

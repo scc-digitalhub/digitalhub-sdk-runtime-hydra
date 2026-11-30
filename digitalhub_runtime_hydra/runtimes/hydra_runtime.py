@@ -2,7 +2,10 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
+from __future__ import annotations
+
 import sys
+import typing
 from collections.abc import Callable
 
 import yaml
@@ -16,6 +19,12 @@ from digitalhub_runtime_python.utils.configuration import (
 )
 from digitalhub_runtime_python.utils.outputs import build_new_status, collect_outputs
 
+from digitalhub_runtime_hydra.entities.run.hydra_job.spec import RunSpecHydraRunJob
+from digitalhub_runtime_hydra.entities.run.hydra_subtask.spec import RunSpecHydraRunSubtask
+
+if typing.TYPE_CHECKING:
+    from digitalhub.plugins import Run
+
 logger = get_logger(__file__)
 
 
@@ -25,12 +34,12 @@ class RuntimeHydra(RuntimePython):
     """
 
 
-class RuntimeHydraJob(RuntimePythonJob):
+class RuntimeHydraJob(RuntimePythonJob[RunSpecHydraRunJob]):
     """
     Runtime Hydra Job class.
     """
 
-    def run(self, run: dict) -> dict:
+    def run(self, run: Run[RunSpecHydraRunJob]) -> dict:
         """
         Run function.
 
@@ -43,12 +52,12 @@ class RuntimeHydraJob(RuntimePythonJob):
         self._validate_task(run)
 
         logger.info("Starting task.")
-        spec = run.get("spec")
-        project = run.get("project")
-        run_key = run.get("key")
+        spec = run.spec
+        project = run.project
+        run_key = run.key
 
         logger.info("Configuring execution.")
-        fnc, fnc_args = self._configure_execution(spec, run)
+        fnc, fnc_args = self._configure_hydra(spec, run)
 
         logger.info("Executing run.")
         exec_result = self._execute(fnc, **fnc_args)
@@ -61,17 +70,17 @@ class RuntimeHydraJob(RuntimePythonJob):
         logger.info("Task completed, returning run status.")
         return status
 
-    def _configure_execution(self, spec: dict, run: dict) -> tuple[Callable, dict]:
+    def _configure_hydra(self, spec: RunSpecHydraRunJob, run: Run[RunSpecHydraRunJob]) -> tuple[Callable, dict]:
         args = ["main", "-m"]
 
         # prepare source code
-        source_path = save_function_source(self.runtime_dir, spec.get("source", {}))
+        source_path = save_function_source(self.runtime_dir, spec.source or {})
 
         # write runtime config for dh launcher
         dh_launcher_config = {
             "defaults": ["dh"],
-            "n_jobs": spec.get("workers", 1),
-            "function": spec.get("function", "hydra"),
+            "n_jobs": spec.workers if spec.workers is not None else 1,
+            "function": spec.function,
             "project_name": self.project,
             "local_execution": True,
         }
@@ -80,8 +89,8 @@ class RuntimeHydraJob(RuntimePythonJob):
         with open(extra_conf_dir / "dh_launcher.yaml", "w") as outfile:
             yaml.dump(dh_launcher_config, outfile, default_flow_style=False)
 
-        if "config" in spec:
-            config = spec["config"]
+        if spec.config is not None:
+            config = spec.config
             # Here we handle a specific situation: main and config are provided and loaded to the runtime_dir
             # In this case we need anticipate the command line arguments overwriting the config path and config name
             if "base64" in config:
@@ -107,41 +116,41 @@ class RuntimeHydraJob(RuntimePythonJob):
         sys.argv += [
             f"--config-dir={(self.runtime_dir / 'dh_extra_conf').absolute()}",
             "hydra/launcher=dh_launcher",
-            f"hydra.launcher.job_ref={run['id']}",
+            f"hydra.launcher.job_ref={run.id}",
         ]
 
-        if "parameters" in spec:
-            sys.argv += [f"{key}={value}" for key, value in spec["parameters"].items()]
+        if spec.parameters is not None:
+            sys.argv += [f"{key}={value}" for key, value in spec.parameters.items()]
 
         # import from source
         fnc = import_function_from_source(
             source_path,
-            spec.get("source", {}),
+            spec.source or {},
             skip_save=True,
         )
         # treat as not wrapped, as the wrapping is done by hydra.main and we do not need to pass the extra attributes
         return fnc, {"cfg_passthrough": None}
 
 
-class RuntimeHydraSubtask(RuntimePythonJob):
+class RuntimeHydraSubtask(RuntimePythonJob[RunSpecHydraRunSubtask]):
     """
     Runtime Hydra Subtask class.
     """
 
-    def _configure_execution(self, spec: dict) -> tuple[Callable, bool]:
+    def _configure_execution(self, spec: RunSpecHydraRunSubtask) -> tuple[Callable, bool]:
         from hydra.core.utils import setup_globals
 
         setup_globals()
 
-        fnc = import_function_from_source(self.runtime_dir, spec.get("source", {}), skip_save=True)
+        fnc = import_function_from_source(self.runtime_dir, spec.source or {}, skip_save=True)
         # treat as not wrapped, as the wrapping is done by hydra.main and we do not need to pass the extra attributes
         return fnc, False
 
-    def _compose_args(self, func, spec, project):
+    def _compose_args(self, func, spec, project, local_execution):
         # expect to be wrapped with hydra.main, 'cfg_passthrough' is in the parameters, and Omecaconf is present
         from omegaconf import OmegaConf
 
-        cfg = spec.get("parameters", {}).get("cfg_passthrough", {})
+        cfg = (spec.parameters or {}).get("cfg_passthrough", {})
         try:
             args = {"cfg_passthrough": OmegaConf.create(cfg)}
         except Exception as e:  # noqa: BLE001
