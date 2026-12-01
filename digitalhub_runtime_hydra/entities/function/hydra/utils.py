@@ -13,17 +13,7 @@ from digitalhub.utils.uri_utils import has_local_scheme
 
 def config_check(**kwargs) -> dict:
     """
-    Check config.
-
-    Parameters
-    ----------
-    **kwargs
-        Keyword arguments.
-
-    Returns
-    -------
-    dict
-        Checked config.
+    Replace the config arguments of a hydra function with its ``config`` dict.
     """
     # either config_src or config or config_base64 may be provided
     config_src = kwargs.pop("config_src", None)
@@ -60,23 +50,9 @@ def _check_config_params(
     path: str | None = None,
 ) -> dict:
     """
-    Check config.
+    Return the Hydra config dict: its path, and a source or the content in base64.
 
-    Parameters
-    ----------
-    config_src : str
-        Config source.
-    config_content : str
-        Config.
-    config_base64 : str
-        Config base64.
-    path : str
-        Config path.
-
-    Returns
-    -------
-    dict
-        Checked config.
+    A local file is read and encoded; raise EntityError if no config is given or the file is missing.
     """
     config = {}
 

@@ -42,11 +42,6 @@ class RuntimeHydraJob(RuntimePythonJob[RunSpecHydraRunJob]):
     def run(self, run: Run[RunSpecHydraRunJob]) -> dict:
         """
         Run function.
-
-        Returns
-        -------
-        dict
-            Status of the executed run.
         """
         logger.info("Validating task.")
         self._validate_task(run)
