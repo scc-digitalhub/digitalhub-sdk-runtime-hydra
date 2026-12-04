@@ -94,3 +94,10 @@ def test_run_spec_keeps_run_fields_separate_from_task_fields() -> None:
 
     with pytest.raises(TypeError, match="replicas"):
         builder.build_spec(function="function", task="task", replicas=1)
+
+
+@pytest.mark.parametrize("kind", [EntityKinds.RUN_HYDRA_BUILD])
+def test_build_run_status_declares_what_core_writes_after_the_build(kind) -> None:
+    status_cls = registry.get_entity_builder(kind.value).ENTITY_STATUS_CLASS
+
+    assert {"outputs", "build"} <= set(status_cls.model_fields)
