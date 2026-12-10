@@ -5,7 +5,7 @@
 from __future__ import annotations
 
 from digitalhub_runtime_python.entities.function._base.models import PythonSourceCode
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel
 
 
 class HydraSourceCode(PythonSourceCode):
@@ -18,8 +18,6 @@ class HydraConfig(BaseModel):
     """
     Hydra function configuration.
     """
-
-    model_config = ConfigDict(use_enum_values=True)
 
     source: str | None = None
     "Pointer to source code."

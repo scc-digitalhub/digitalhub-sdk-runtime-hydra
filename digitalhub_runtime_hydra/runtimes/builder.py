@@ -6,17 +6,7 @@ from __future__ import annotations
 
 from digitalhub.plugins import RuntimeBuilder
 
-from digitalhub_runtime_hydra.runtimes.hydra_runtime import (
-    RuntimeHydra,
-    RuntimeHydraJob,
-    RuntimeHydraSubtask,
-)
-
-
-class RuntimeHydraBuilder(RuntimeBuilder):
-    """RuntimeHydraBuilder class."""
-
-    RUNTIME_CLASS = RuntimeHydra
+from digitalhub_runtime_hydra.runtimes.hydra_runtime import RuntimeHydraJob, RuntimeHydraSubtask
 
 
 class RuntimeHydraJobBuilder(RuntimeBuilder):

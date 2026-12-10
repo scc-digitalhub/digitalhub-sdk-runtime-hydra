@@ -32,7 +32,6 @@ from digitalhub_runtime_hydra.entities.task.hydra_build.spec import TaskSpecHydr
 
 # Imported on first use: the entities register even when the runtime cannot be
 # imported, and the import error is reported when a run executes locally.
-RUNTIME_HYDRA_BUILDER = "digitalhub_runtime_hydra.runtimes.builder:RuntimeHydraBuilder"
 RUNTIME_HYDRA_JOB_BUILDER = "digitalhub_runtime_hydra.runtimes.builder:RuntimeHydraJobBuilder"
 RUNTIME_HYDRA_SUBTASK_BUILDER = "digitalhub_runtime_hydra.runtimes.builder:RuntimeHydraSubtaskBuilder"
 
@@ -75,7 +74,6 @@ hydra = ExecFamily(
             runtime_builder=RUNTIME_HYDRA_SUBTASK_BUILDER,
         ),
     },
-    runtime_builder=RUNTIME_HYDRA_BUILDER,
 )
 
 entity_plugins = (*hydra.plugins(),)
