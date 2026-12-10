@@ -11,7 +11,7 @@ from digitalhub.entities.function.crud import new_function
 from digitalhub_runtime_hydra.entities._commons.enums import EntityKinds
 
 if typing.TYPE_CHECKING:
-    from digitalhub_runtime_python.entities.function.python.entity import FunctionPython
+    from digitalhub_runtime_hydra.entities.function.hydra.entity import FunctionHydra
 
 
 def new_function_hydra(
@@ -39,7 +39,7 @@ def new_function_hydra(
     description: str | None = None,
     labels: list[str] | None = None,
     embedded: bool = False,
-) -> FunctionPython:
+) -> FunctionHydra:
     """
     Create a Hydra function entity.
 
@@ -90,4 +90,4 @@ def new_function_hydra(
         python_version=python_version,
         requirements=requirements,
     )
-    return typing.cast("FunctionPython", function)
+    return typing.cast("FunctionHydra", function)

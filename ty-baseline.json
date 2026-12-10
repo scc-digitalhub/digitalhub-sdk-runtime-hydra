@@ -1,27 +1,4 @@
 {
   "version": 0,
-  "files": {
-    "digitalhub_runtime_hydra/entities/function/hydra/spec.py": [
-      {
-        "rule": "incompatible-mutable-override",
-        "startColumn": 4,
-        "endColumn": 10,
-        "lineCount": 1
-      }
-    ],
-    "digitalhub_runtime_hydra/runtimes/hydra_runtime.py": [
-      {
-        "rule": "import-not-found",
-        "startColumn": 13,
-        "endColumn": 29,
-        "lineCount": 1
-      },
-      {
-        "rule": "import-not-found",
-        "startColumn": 13,
-        "endColumn": 22,
-        "lineCount": 1
-      }
-    ]
-  }
+  "files": {}
 }

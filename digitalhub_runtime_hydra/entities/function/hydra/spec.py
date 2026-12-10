@@ -9,10 +9,9 @@ from digitalhub_runtime_python.entities.function._base.spec import FunctionBaseS
 from digitalhub_runtime_hydra.entities.function.hydra.models import HydraConfig, HydraSourceCode
 
 
-class FunctionSpecHydra(FunctionBaseSpec):
+class FunctionSpecHydra(FunctionBaseSpec[HydraSourceCode]):
     """
     FunctionSpecHydra specifications.
     """
 
-    source: HydraSourceCode
     config: HydraConfig

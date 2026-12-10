@@ -5,14 +5,14 @@
 from types import SimpleNamespace
 from unittest.mock import Mock
 
-import digitalhub_runtime_python.entities.function.python.entity as python_entity_module
 import pytest
 from digitalhub.factory.registry import registry
 from digitalhub.plugins import Function
-from digitalhub_runtime_python.entities.function.python.entity import FunctionPython
 from pydantic import ValidationError
 
+import digitalhub_runtime_hydra.entities.function.hydra.entity as hydra_entity_module
 from digitalhub_runtime_hydra.entities._commons.enums import EntityKinds
+from digitalhub_runtime_hydra.entities.function.hydra.entity import FunctionHydra
 from digitalhub_runtime_hydra.entities.function.hydra.models import HydraConfig, HydraSourceCode
 from digitalhub_runtime_hydra.entities.function.hydra.spec import FunctionSpecHydra
 
@@ -29,13 +29,13 @@ def test_function_spec_validates_nested_source_and_config_models() -> None:
 
 def test_hydra_export_restores_typed_config_after_export(monkeypatch, tmp_path) -> None:
     config = HydraConfig(path="config.yaml", base64="Y29uZmln")
-    function = object.__new__(FunctionPython)
+    function = object.__new__(FunctionHydra)
     function.spec = FunctionSpecHydra(
         source={"source": "remote-source", "handler": "main"},
         config=config,
     )
     function._context = Mock(return_value=SimpleNamespace(root=tmp_path))
-    monkeypatch.setattr(python_entity_module, "write_text", Mock())
+    monkeypatch.setattr(hydra_entity_module, "write_text", Mock())
 
     def export(entity):
         assert entity.spec.config.base64 is None
@@ -44,6 +44,23 @@ def test_hydra_export_restores_typed_config_after_export(monkeypatch, tmp_path) 
     monkeypatch.setattr(Function, "export", export)
 
     assert function.export() == "exported"
+    assert function.spec.config is config
+    assert config.base64 == "Y29uZmln"
+
+
+def test_hydra_export_restores_config_when_write_fails(monkeypatch, tmp_path) -> None:
+    config = HydraConfig(path="config.yaml", base64="Y29uZmln")
+    function = object.__new__(FunctionHydra)
+    function.spec = FunctionSpecHydra(
+        source={"source": "remote-source", "handler": "main"},
+        config=config,
+    )
+    function._context = Mock(return_value=SimpleNamespace(root=tmp_path))
+    monkeypatch.setattr(hydra_entity_module, "write_text", Mock(side_effect=OSError("write failed")))
+
+    with pytest.raises(OSError, match="write failed"):
+        function.export()
+
     assert function.spec.config is config
     assert config.base64 == "Y29uZmln"
 
