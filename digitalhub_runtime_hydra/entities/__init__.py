@@ -4,16 +4,11 @@
 
 from digitalhub.plugins import (
     Action,
-    BuilderDef,
-    CrudPlugin,
     ExecFamily,
     ExecutableActions,
-    FunctionBuilder,
-    RunBuilder,
-    SourceBuilderMixin,
-    Status,
-    Task,
-    TaskBuilder,
+    FunctionDef,
+    RunDef,
+    TaskDef,
     TaskSpecFunction,
 )
 from digitalhub_runtime_python.entities.run._base.entity import RunBaseBuildRun
@@ -22,7 +17,6 @@ from digitalhub_runtime_python.entities.run.python_job.entity import RunPythonRu
 
 from digitalhub_runtime_hydra.entities._commons.enums import Actions, EntityKinds
 from digitalhub_runtime_hydra.entities.function.hydra.builder import FunctionHydraBaseBuilder
-from digitalhub_runtime_hydra.entities.function.hydra.crud import new_function_hydra
 from digitalhub_runtime_hydra.entities.function.hydra.entity import FunctionHydra
 from digitalhub_runtime_hydra.entities.function.hydra.spec import FunctionSpecHydra
 from digitalhub_runtime_hydra.entities.run.hydra_build.spec import RunSpecHydraRunBuild
@@ -36,40 +30,25 @@ RUNTIME_HYDRA_JOB_BUILDER = "digitalhub_runtime_hydra.runtimes.builder:RuntimeHy
 RUNTIME_HYDRA_SUBTASK_BUILDER = "digitalhub_runtime_hydra.runtimes.builder:RuntimeHydraSubtaskBuilder"
 
 hydra = ExecFamily(
-    executable=BuilderDef(
-        EntityKinds.FUNCTION_HYDRA,
-        FunctionHydra,
-        FunctionSpecHydra,
-        Status,
-        base=FunctionHydraBaseBuilder,
-        shortcuts=(CrudPlugin(new_function_hydra),),
+    executable=FunctionDef(
+        EntityKinds.FUNCTION_HYDRA, FunctionSpecHydra, entity=FunctionHydra, base=FunctionHydraBaseBuilder
     ),
     actions={
         ExecutableActions.BUILD: Action(
-            task=BuilderDef(EntityKinds.TASK_HYDRA_BUILD, Task, TaskSpecHydraBuild, Status, base=TaskBuilder),
-            run=BuilderDef(
-                EntityKinds.RUN_HYDRA_BUILD,
-                RunBaseBuildRun,
-                RunSpecHydraRunBuild,
-                RunStatusBaseBuildRun,
-                base=RunBuilder,
+            task=TaskDef(EntityKinds.TASK_HYDRA_BUILD, TaskSpecHydraBuild),
+            run=RunDef(
+                EntityKinds.RUN_HYDRA_BUILD, RunSpecHydraRunBuild, entity=RunBaseBuildRun, status=RunStatusBaseBuildRun
             ),
         ),
         Actions.JOB: Action(
-            task=BuilderDef(EntityKinds.TASK_HYDRA_JOB, Task, TaskSpecFunction, Status, base=TaskBuilder),
-            run=BuilderDef(
-                EntityKinds.RUN_HYDRA_JOB, RunPythonRunJob, RunSpecHydraRunJob, RunStatusBaseRun, base=RunBuilder
-            ),
+            task=TaskDef(EntityKinds.TASK_HYDRA_JOB, TaskSpecFunction),
+            run=RunDef(EntityKinds.RUN_HYDRA_JOB, RunSpecHydraRunJob, entity=RunPythonRunJob, status=RunStatusBaseRun),
             runtime_builder=RUNTIME_HYDRA_JOB_BUILDER,
         ),
         Actions.SUBTASK: Action(
-            task=BuilderDef(EntityKinds.TASK_HYDRA_SUBTASK, Task, TaskSpecFunction, Status, base=TaskBuilder),
-            run=BuilderDef(
-                EntityKinds.RUN_HYDRA_SUBTASK,
-                RunPythonRunJob,
-                RunSpecHydraRunSubtask,
-                RunStatusBaseRun,
-                base=RunBuilder,
+            task=TaskDef(EntityKinds.TASK_HYDRA_SUBTASK, TaskSpecFunction),
+            run=RunDef(
+                EntityKinds.RUN_HYDRA_SUBTASK, RunSpecHydraRunSubtask, entity=RunPythonRunJob, status=RunStatusBaseRun
             ),
             runtime_builder=RUNTIME_HYDRA_SUBTASK_BUILDER,
         ),
