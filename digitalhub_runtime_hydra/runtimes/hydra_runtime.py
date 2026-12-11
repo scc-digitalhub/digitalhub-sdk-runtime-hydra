@@ -35,7 +35,7 @@ class RuntimeHydraJob(RuntimePythonJob[RunSpecHydraRunJob]):
 
     def run(self, run: Run[RunSpecHydraRunJob]) -> dict:
         """
-        Run function.
+        Run function, then remove the runtime directory.
         """
         logger.info("Validating task.")
         self._validate_task(run)
@@ -45,14 +45,17 @@ class RuntimeHydraJob(RuntimePythonJob[RunSpecHydraRunJob]):
         project = run.project
         run_key = run.key
 
-        logger.info("Configuring execution.")
-        fnc, fnc_args = self._configure_hydra(spec, run)
+        try:
+            logger.info("Configuring execution.")
+            fnc, fnc_args = self._configure_hydra(spec, run)
 
-        logger.info("Executing run.")
-        exec_result = self._execute(fnc, **fnc_args)
-        logger.info("Collecting outputs.")
-        results = parse_outputs(exec_result, project, run_key)
-        status = build_new_status(project, results)
+            logger.info("Executing run.")
+            exec_result = self._execute(fnc, **fnc_args)
+            logger.info("Collecting outputs.")
+            results = parse_outputs(exec_result, project, run_key)
+            status = build_new_status(project, results)
+        finally:
+            self._cleanup()
         logger.info("Task completed, returning run status.")
         return status
 
@@ -108,6 +111,11 @@ class RuntimeHydraSubtask(RuntimePythonJob[RunSpecHydraRunSubtask]):
     """
     Runtime Hydra Subtask class.
     """
+
+    def _cleanup(self) -> None:
+        """
+        Keep the runtime directory: the other subtasks read the source saved there, and the hydra job removes it.
+        """
 
     def _configure_execution(self, spec: RunSpecHydraRunSubtask) -> tuple[Callable, bool]:
         """

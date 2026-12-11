@@ -26,7 +26,7 @@ def job_spec(code: str, config: dict | None) -> SimpleNamespace:
 @pytest.fixture
 def job(monkeypatch, tmp_path) -> RuntimeHydraJob:
     monkeypatch.setattr(sys, "argv", ["jupyter", "-f", "kernel.json"])
-    monkeypatch.setattr(RuntimeHydraJob, "_working_dir", Mock(return_value=tmp_path))
+    monkeypatch.setattr(RuntimeHydraJob, "_working_dir", Mock(return_value=tmp_path / "runtime_python"))
     return RuntimeHydraJob("project")
 
 
@@ -42,6 +42,21 @@ def test_a_job_with_a_scalar_result_names_it_without_warnings(monkeypatch, job) 
 
     assert status["results"] == {"output_0": 7}
     warning.assert_not_called()
+    assert not job.runtime_dir.exists()
+
+
+def test_a_subtask_keeps_the_runtime_directory_of_its_job(monkeypatch, tmp_path) -> None:
+    monkeypatch.setattr(RuntimeHydraSubtask, "_working_dir", Mock(return_value=tmp_path))
+    monkeypatch.setattr(RuntimeHydraSubtask, "_validate_task", Mock(return_value="subtask"))
+    monkeypatch.setattr(RuntimeHydraSubtask, "_configure_execution", Mock(return_value=(lambda **kwargs: 7, False)))
+    monkeypatch.setattr(RuntimeHydraSubtask, "_compose_args", Mock(return_value={}))
+    monkeypatch.setattr(outputs_module, "get_context", Mock(return_value=SimpleNamespace(logged={})))
+    (tmp_path / "main.py").write_text("def main(cfg_passthrough=None):\n    return 7\n")
+    run = SimpleNamespace(spec=SimpleNamespace(), project="project", key="run-key", local_execution=lambda: True)
+
+    RuntimeHydraSubtask("project").run(run)
+
+    assert (tmp_path / "main.py").exists()
 
 
 @pytest.mark.parametrize("config", [None, {}])
