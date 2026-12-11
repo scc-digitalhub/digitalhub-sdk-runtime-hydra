@@ -13,11 +13,6 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.10"
-      # Without [dev]: the core on PyPI pins its own ty version there.
-      - name: Install dependencies
-        run: |
-          python -m pip install --upgrade pip
-          python -m pip install . ty==1.0.0
       # The runtime is checked against the main branch of the core and the python runtime.
       - uses: actions/checkout@v4
         with:
@@ -29,6 +24,11 @@ jobs:
           repository: scc-digitalhub/digitalhub-sdk-runtime-python
           ref: main
           path: digitalhub-sdk-runtime-python
+      # Without [dev]: the core pins its own ty version there.
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install "./digitalhub-sdk" "./digitalhub-sdk-runtime-python" "." ty==1.4.0
       # Fails only on diagnostics that are not in ty-baseline.json.
       - name: Type check with ty
-        run: ty check digitalhub_runtime_hydra --python "$(which python)" --extra-search-path digitalhub-sdk --extra-search-path digitalhub-sdk-runtime-python --output-format github
+        run: ty check digitalhub_runtime_hydra --python "$(which python)" --output-format github
