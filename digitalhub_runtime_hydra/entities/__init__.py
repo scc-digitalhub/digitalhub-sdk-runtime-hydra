@@ -40,7 +40,7 @@ hydra = ExecFamily(
                 EntityKinds.RUN_HYDRA_BUILD, RunSpecHydraRunBuild, entity=RunBaseBuildRun, status=RunStatusBaseBuildRun
             ),
         ),
-        Actions.JOB: Action(
+        ExecutableActions.JOB: Action(
             task=TaskDef(EntityKinds.TASK_HYDRA_JOB, TaskSpecFunction),
             run=RunDef(EntityKinds.RUN_HYDRA_JOB, RunSpecHydraRunJob, entity=RunPythonRunJob, status=RunStatusBaseRun),
             runtime_builder=RUNTIME_HYDRA_JOB_BUILDER,

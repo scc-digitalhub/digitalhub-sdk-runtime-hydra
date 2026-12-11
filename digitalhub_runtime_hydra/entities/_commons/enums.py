@@ -26,5 +26,4 @@ class Actions(Enum):
     Task actions.
     """
 
-    JOB = "job"
     SUBTASK = "subtask"
