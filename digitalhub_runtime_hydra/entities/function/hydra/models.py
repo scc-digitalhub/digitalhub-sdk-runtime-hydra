@@ -4,8 +4,8 @@
 
 from __future__ import annotations
 
+from digitalhub.plugins import SectionModel
 from digitalhub_runtime_python.plugins import PythonSourceCode
-from pydantic import BaseModel
 
 
 class HydraSourceCode(PythonSourceCode):
@@ -14,7 +14,7 @@ class HydraSourceCode(PythonSourceCode):
     complete_function: str | None = None
 
 
-class HydraConfig(BaseModel):
+class HydraConfig(SectionModel):
     """
     Hydra function configuration.
     """
