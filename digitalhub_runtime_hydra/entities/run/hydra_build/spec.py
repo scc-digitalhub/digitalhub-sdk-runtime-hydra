@@ -5,7 +5,7 @@
 from __future__ import annotations
 
 from digitalhub.plugins import BuildSpecMixin
-from digitalhub_runtime_python.entities.run._base.spec import RunSpecPython
+from digitalhub_runtime_python.plugins import RunSpecPython
 
 
 class RunSpecHydraRunBuild(RunSpecPython, BuildSpecMixin):

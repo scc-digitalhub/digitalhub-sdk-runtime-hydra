@@ -11,9 +11,7 @@ from digitalhub.plugins import (
     TaskDef,
     TaskSpecFunction,
 )
-from digitalhub_runtime_python.entities.run._base.entity import RunBaseBuildRun
-from digitalhub_runtime_python.entities.run._base.status import RunStatusBaseBuildRun, RunStatusBaseRun
-from digitalhub_runtime_python.entities.run.python_job.entity import RunPythonRunJob
+from digitalhub_runtime_python.plugins import RunBaseBuildRun, RunPythonRunJob, RunStatusBaseBuildRun, RunStatusBaseRun
 
 from digitalhub_runtime_hydra.entities._commons.enums import Actions, EntityKinds
 from digitalhub_runtime_hydra.entities.function.hydra.builder import FunctionHydraBaseBuilder

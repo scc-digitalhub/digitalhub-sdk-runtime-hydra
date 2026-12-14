@@ -4,9 +4,8 @@
 
 from __future__ import annotations
 
-from digitalhub.utils.generic_utils import decode_base64_string
-from digitalhub.utils.io_utils import write_text
-from digitalhub_runtime_python.entities.function.python.entity import FunctionPython
+from digitalhub.plugins import decode_base64_string, write_text
+from digitalhub_runtime_python.plugins import FunctionPython
 
 from digitalhub_runtime_hydra.entities.function.hydra.spec import FunctionSpecHydra
 

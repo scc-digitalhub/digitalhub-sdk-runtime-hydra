@@ -9,15 +9,14 @@ import typing
 from collections.abc import Callable
 
 import yaml
-from digitalhub.plugins import fetch_source
-from digitalhub.utils.generic_utils import decode_base64_string
-from digitalhub.utils.logger.logger import get_logger
-from digitalhub_runtime_python.runtimes.runtime import RuntimePythonJob
-from digitalhub_runtime_python.utils.configuration import (
+from digitalhub.plugins import decode_base64_string, fetch_source, get_logger
+from digitalhub_runtime_python.plugins import (
+    RuntimePythonJob,
+    build_new_status,
     import_function_from_source,
+    parse_outputs,
     save_function_source,
 )
-from digitalhub_runtime_python.utils.outputs import build_new_status, parse_outputs
 
 from digitalhub_runtime_hydra.entities.run.hydra_job.spec import RunSpecHydraRunJob
 from digitalhub_runtime_hydra.entities.run.hydra_subtask.spec import RunSpecHydraRunSubtask

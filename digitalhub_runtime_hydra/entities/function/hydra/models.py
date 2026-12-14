@@ -4,7 +4,7 @@
 
 from __future__ import annotations
 
-from digitalhub_runtime_python.entities.function._base.models import PythonSourceCode
+from digitalhub_runtime_python.plugins import PythonSourceCode
 from pydantic import BaseModel
 
 
